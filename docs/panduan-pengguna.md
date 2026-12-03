@@ -2,6 +2,8 @@
 
 Panduan ringkas untuk pengguna harian. Dokumentasi arsitektur dan skema ada di
 [`projects.md`](../projects.md); kebutuhan sistem dan instalasi ada di [`readme.md`](../readme.md).
+Peta menu/tombol ada di [`modul-dan-fungsi.md`](modul-dan-fungsi.md); daftar aktivitas per peran
+ada di [`aktivitas-pengguna.md`](aktivitas-pengguna.md).
 
 ---
 
