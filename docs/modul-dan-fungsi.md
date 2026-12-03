@@ -375,13 +375,10 @@ jurnal kas/bank.
 |--------|------|------------|--------|
 | **Pengakuan Baru** | Form pengakuan | `ar.manage` | — |
 | **Ajukan** | Mengajukan persetujuan | `ar.manage` | draft → submitted |
-| **Setujui** | Menyetujui | `ap.approve` | submitted → approved |
-| **Tolak** | Menolak | `ap.approve` | submitted → rejected |
+| **Setujui** | Menyetujui | `ar.approve` | submitted → approved |
+| **Tolak** | Menolak | `ar.approve` | submitted → rejected |
 | **Posting** | Jurnal D piutang belum ditagih / K pendapatan | `ar.manage` | approved → posted |
 | **Hapus Dokumen** | Menghapus draft/rejected | `ar.manage` | — |
-
-> Catatan: route persetujuan pengakuan pendapatan memakai permission `ap.approve` (warisan pola
-> persetujuan keuangan), bukan `ar.approve`.
 
 ---
 

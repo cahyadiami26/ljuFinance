@@ -64,7 +64,7 @@ tersebut; `super_admin` memiliki seluruh permission.
 | Setujui uang muka | ✓ | – | ✓ | ✓ | – | ✓ | – | – | – |
 | Buat biaya | ✓ | – | – | ✓ | – | ✓ | ✓ | ✓ | – |
 | Setujui biaya | ✓ | – | ✓ | ✓ | – | – | – | – | – |
-| Buat/posting AP & AR | ✓ | – | – | ✓ | view | ✓/✓ | – | – | – |
+| Buat/posting AP & AR | ✓ | – | – | ✓ | view | ✓ | – | – | – |
 | Bayar AP | ✓ | – | – | ✓ | – | ✓ | – | – | – |
 | Susun & ajukan RKAP | ✓ | – | – | ✓ | – | – | ✓ | ✓ | – |
 | Setujui/aktifkan RKAP | ✓ | – | – | ✓ | – | – | – | ✓ | – |
@@ -125,7 +125,7 @@ tersebut; `super_admin` memiliki seluruh permission.
 | 7 | Membuat pembalik | **Buat Pembalik** | `journal.reverse` | Jurnal baru; asal `reversed` | `reverse` / `journal` |
 | 8 | Memeriksa buku besar | Buku Besar → **Tampilkan** | `journal.view` | — | — |
 | 9 | Memeriksa keseimbangan | Neraca Saldo → **Terapkan** | `journal.view` | — | — |
-| 10 | Posting AP/AR | AP/AR → **Posting** | `ap.manage` / `ar.manage` | Jurnal terbentuk | `post` / `ap`/`ar` |
+| 10 | Memeriksa AP/AR (posting dilakukan Staff Finance/Kabid) | Menu AP/AR | `ap.view` / `ar.view` | — | — |
 | 11 | Mengakui pendapatan | Pendapatan → **Posting** | `ar.manage` | Jurnal pendapatan | `post` / `revenue` |
 | 12 | Menjalankan penyusutan | Aset → Penyusutan → **Proses Penyusutan** → **Posting Jurnal** | `asset.manage` | Draft → posted | `post` / `asset` |
 | 13 | Mencatat dokumen pajak | Pajak → **Dokumen Baru** → **Posting** | `tax.manage` | Draft → posted | `create`, `post` / `tax` |
@@ -292,7 +292,7 @@ Master yang memakai pola ini: `bidang`, `divisi`, `business-unit`, `cost-center`
 | Membayar AP | **Catat Pembayaran** | `ap.pay` | `pay` / `ap` |
 | Menerima AR | **Catat Penerimaan** | `ar.manage` | `pay` / `ar` |
 | Mengakui pendapatan | Pendapatan → **Posting** | `ar.manage` | `post` / `revenue` |
-| Menolak pendapatan | **Tolak** | `ap.approve` | `reject` / `revenue` |
+| Menolak pendapatan | **Tolak** | `ar.approve` | `reject` / `revenue` |
 
 ### 4.9 Jurnal, buku besar, neraca saldo
 
