@@ -9,6 +9,7 @@ use Lju\Core\Audit;
 use Lju\Core\Db;
 use Lju\Core\Flash;
 use Lju\Services\InventoryService;
+use Lju\Services\PbjService;
 use Lju\Services\ProcurementService;
 
 /**
@@ -33,6 +34,7 @@ final class ProcurementController extends BaseController
             'pageActions'  => (can('procurement.manage')
                     ? '<a class="btn btn--primary" href="' . e(url('procurement/create')) . '">' . icon('plus', 15) . ' PO Baru</a>'
                     : '')
+                . '<a class="btn" href="' . e(url('pbj')) . '">' . icon('external', 15) . ' Rencana PBJ</a>'
                 . '<a class="btn" href="' . e(url('inventory')) . '">' . icon('package', 15) . ' Persediaan</a>',
             'rows'         => ProcurementService::list($q, $status),
             'q'            => $q,
@@ -74,9 +76,20 @@ final class ProcurementController extends BaseController
         $this->requireCan('procurement.manage');
 
         $data = ProcurementService::normalisasi($_POST);
+        $pbjPlanId = (int) input('pbj_plan_id', 0) ?: null;
+        if ($pbjPlanId !== null) {
+            $tertaut = PbjService::poTertaut($pbjPlanId);
+            if ($tertaut !== null) {
+                Flash::error('Rencana PBJ ini sudah ditarik menjadi PO ' . (string) $tertaut['nomor'] . '.');
+                redirect('pbj/rencana/' . $pbjPlanId);
+            }
+            $data['pbj_plan_id'] = $pbjPlanId;
+        }
+
         $errors = ProcurementService::validasi($data);
 
         if ($errors !== []) {
+            $data['pbj_plan_no'] = trim((string) input('pbj_plan_no', ''));
             $this->renderForm(null, $data + ['nomor' => ''], $errors);
             return;
         }
@@ -87,8 +100,9 @@ final class ProcurementController extends BaseController
             'ref_table'   => 'purchase_orders',
             'ref_id'      => $id,
             'ref_code'    => (string) ($po['nomor'] ?? ''),
-            'description' => 'Membuat PO ' . (string) ($po['nomor'] ?? '') . ' senilai ' . rupiah((float) $data['total']),
-            'new'         => ['partner_id' => $data['partner_id'], 'total' => $data['total']],
+            'description' => 'Membuat PO ' . (string) ($po['nomor'] ?? '') . ' senilai ' . rupiah((float) $data['total'])
+                . ($pbjPlanId !== null ? ' dari rencana PBJ #' . $pbjPlanId : ''),
+            'new'         => ['partner_id' => $data['partner_id'], 'total' => $data['total'], 'pbj_plan_id' => $pbjPlanId],
         ]);
         Flash::success('Purchase order ' . (string) ($po['nomor'] ?? '') . ' berhasil dibuat.');
         redirect('procurement/' . $id);
@@ -369,6 +383,60 @@ final class ProcurementController extends BaseController
     }
 
     /** @param array<string,mixed> $row @param array<string,string> $errors */
+
+    /**
+     * Tarik rencana PBJ menjadi form PO baru.
+     */
+    public function createFromPbj(string $id): void
+    {
+        $this->requireCan('procurement.manage');
+
+        $planId = (int) $id;
+        $plan = PbjService::tersedia() ? PbjService::rencanaDetail($planId) : null;
+        if ($plan === null) {
+            App::abort(404, 'Rencana PBJ tidak ditemukan atau database PBJ tidak tersedia.');
+        }
+
+        $po = PbjService::poTertaut($planId);
+        if ($po !== null) {
+            Flash::error('Rencana PBJ ini sudah ditarik menjadi PO ' . (string) $po['nomor'] . '.');
+            redirect('pbj/rencana/' . $planId);
+        }
+
+        $items = [];
+        foreach (PbjService::rencanaItems($planId) as $item) {
+            $items[] = [
+                'item_id'    => null,
+                'deskripsi'  => mb_substr((string) $item['item_name'], 0, 255),
+                'coa_id'     => null,
+                'qty'        => (float) $item['qty'],
+                'satuan'     => mb_substr((string) ($item['unit'] ?: 'unit'), 0, 20),
+                'harga'      => (float) $item['est_price'],
+                'ppn_persen' => 11,
+            ];
+        }
+
+        if ($items === []) {
+            Flash::error('Rencana PBJ tidak memiliki item untuk ditarik.');
+            redirect('pbj/rencana/' . $planId);
+        }
+
+        $this->renderForm(null, [
+            'tanggal'          => today(),
+            'partner_id'       => null,
+            'project_id'       => null,
+            'bidang_id'        => null,
+            'divisi_id'        => null,
+            'business_unit_id' => null,
+            'cost_center_id'   => null,
+            'termin_hari'      => 30,
+            'catatan'          => mb_substr('Diimpor dari rencana PBJ ' . (string) $plan['plan_no'], 0, 255),
+            'items'            => $items,
+            'pbj_plan_id'      => $planId,
+            'pbj_plan_no'      => (string) $plan['plan_no'],
+        ]);
+    }
+
     private function renderForm(?int $id, array $row, array $errors = []): void
     {
         $items = (array) ($row['items'] ?? []);
@@ -397,6 +465,9 @@ final class ProcurementController extends BaseController
             'divisi'       => Db::all('SELECT id, nama FROM ms_divisi WHERE is_active = 1 ORDER BY kode'),
             'costCenters'  => Db::all('SELECT id, nama FROM ms_cost_centers WHERE is_active = 1 ORDER BY kode'),
             'coaBeban'     => Db::all("SELECT id, kode, nama FROM coa_accounts WHERE is_active = 1 AND allow_posting = 1 AND tipe IN ('beban','aset') ORDER BY kode"),
+            'pbjPlan'      => !empty($row['pbj_plan_id'])
+                ? ['id' => (int) $row['pbj_plan_id'], 'nomor' => (string) ($row['pbj_plan_no'] ?? ('#' . (int) $row['pbj_plan_id']))]
+                : null,
         ]);
     }
 }

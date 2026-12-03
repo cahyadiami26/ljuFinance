@@ -56,6 +56,15 @@ $config = [
         'dev_login'      => false,          // WAJIB false di produksi
     ],
 
+    'pbj' => [
+        'enabled' => true,                 // integrasi baca-saja ke sistem PBJ
+        'db'      => 'ljucoid_pbj',        // database PBJ pada server MySQL yang sama
+        'host'    => null,                 // null = ikut db.host
+        'port'    => null,                 // null = ikut db.port
+        'user'    => null,                 // null = ikut db.user
+        'pass'    => null,                 // null = ikut db.pass
+    ],
+
     'assets' => [
         'logo_url'       => 'https://dms.lju.co.id/assets/img/logo.png',
         'avatar_base_url'=> 'https://dms.lju.co.id/uploads/avatars/',

@@ -18,6 +18,7 @@ Repositori ini sedang dibangun **bertahap (8 tahap)**. Status rinci tiap tahap a
 | 7 | Pelaporan Keuangan & PDF | ✅ Selesai |
 | 8 | Integrasi & Hardening | ✅ Selesai |
 | 9 | Hardening Lanjutan & Operasional | ✅ Selesai |
+| 10 | Integrasi PBJ (Pengadaan Barang & Jasa) | ✅ Selesai |
 
 > **Pratinjau desain statis:** folder `preview/` berisi HTML hasil render nyata dari view PHP
 > (layout, partial, dan CSS yang sama) dengan data contoh: `dashboard`, `login`, `journal-index`,
@@ -31,7 +32,7 @@ Repositori ini sedang dibangun **bertahap (8 tahap)**. Status rinci tiap tahap a
 > `report-balance-sheet`, `report-cash-flow`, `report-equity`, `report-project`, `report-unit-usaha`, `report-print`,
 > `project-index`, `project-show`, `project-form`, `project-contracts`, `project-contract-form`, `project-contract-show`,
 > `inventory-index`, `inventory-show`, `inventory-form`, `inventory-movements`, `inventory-masuk`, `inventory-keluar`,
-> `procurement-index`, `procurement-form`, `procurement-show`, `procurement-terima`, `system-backup`, `user-index`. Total 71 halaman. Berguna untuk
+> `procurement-index`, `procurement-form`, `procurement-show`, `procurement-terima`, `system-backup`, `user-index`, `pbj-index`, `pbj-rencana`, `pbj-penerimaan`. Total 74 halaman. Berguna untuk
 > meninjau tampilan tanpa server PHP/MySQL.
 
 ---
@@ -178,6 +179,17 @@ Repositori ini sedang dibangun **bertahap (8 tahap)**. Status rinci tiap tahap a
 - **Laporan unit usaha**: konsolidasi pendapatan, beban, laba, aset, dan kewajiban per unit beserta
   kontribusi; filter unit tersedia di seluruh laporan keuangan.
 
+**Integrasi PBJ (Tahap 10)**
+
+- **Baca-saja ke database PBJ** (`ljucoid_pbj`): rencana pengadaan, permintaan kebutuhan, dan penerimaan
+  barang dari sistem PBJ tampil di **Pengadaan & Persediaan → Rencana PBJ** tanpa menulis balik ke PBJ.
+- **Tarik rencana menjadi PO**: satu rencana PBJ dapat ditarik menjadi draft PO lokal; item, qty, satuan,
+  dan harga estimasi tersalin, lalu vendor serta akun COA dipilih di aplikasi keuangan. Satu rencana
+  hanya dapat ditarik sekali (kolom `purchase_orders.pbj_plan_id` + unique key).
+- **Jejak integrasi**: PO hasil tarikan menampilkan tautan ke rencana PBJ; detail rencana menampilkan PO
+  yang sudah tertaut.
+- Konfigurasi: `pbj.db`, `pbj.host`, `pbj.port`, `pbj.user`, `pbj.pass` di `config/config.local.php`.
+
 **Hardening & operasional (Tahap 9)**
 
 - **Hard stop anggaran**: bila diaktifkan, jurnal otomatis dan posting manual ditolak ketika nilai beban
@@ -256,6 +268,11 @@ Repositori ini sedang dibangun **bertahap (8 tahap)**. Status rinci tiap tahap a
    `database/migrations/2026-11-18_tahap9_hardening.sql` agar setting retensi cadangan dan hard stop
    anggaran tersedia (idempotent, tanpa tabel baru).
 
+   Database yang dipasang **sebelum** Tahap 10 perlu menjalankan
+   `database/migrations/2026-11-19_tahap10_pbj.sql` agar kolom penaut `purchase_orders.pbj_plan_id`
+   dan unique key tersedia (idempotent). Integrasi PBJ juga memerlukan izin `SELECT` pengguna database
+   ke database `ljucoid_pbj`.
+
 4. **Jalankan installer** dengan token (default ada di `config/config.php` → `security.install_token`):
 
    ```
@@ -292,6 +309,7 @@ Prioritas: `config/config.php` → ditimpa `config/config.local.php` (dibuat ins
 | `app.pretty_url` | `true` = URL tanpa `index.php?r=` (butuh `mod_rewrite`) |
 | `db.*` | host, port, nama database, user, password |
 | `sso.*` | `session_name` (`LJU_APPS`), `db`, `user_table`, `enabled`, `dev_login` |
+| `pbj.*` | `enabled`, `db` (`ljucoid_pbj`), serta override `host`/`port`/`user`/`pass` untuk integrasi baca-saja |
 | `security.install_token` | Token akses `install.php` |
 | `upload.*`, `pdf_paper` | Batas ukuran/tipe lampiran dan ukuran kertas PDF laporan |
 
@@ -491,6 +509,15 @@ Sembilan role aplikasi: `super_admin`, `dirut`, `dirops`, `kabid_keuangan`, `sta
 48. Baca `docs/panduan-pengguna.md` dan lakukan uji pemulihan di server staging sebelum go-live.
 49. Buka **System Admin → Pengguna & Hak Akses → Sinkronkan dari SSO** → jumlah pengguna baru/diperbarui
     tampil pada flash message; role yang sudah ditetapkan tetap sama dan tercatat di audit log.
+
+**Tahap 10 — integrasi PBJ**
+
+50. Pastikan `pbj.db` dan izin `SELECT` benar → buka **Pengadaan & Persediaan → Rencana PBJ**; ringkasan
+    serta tab Rencana/Kebutuhan/Penerimaan menampilkan data dari `ljucoid_pbj`.
+51. Buka satu rencana → **Tarik ke PO** → pilih vendor dan akun COA → simpan; PO draft terbentuk dengan
+    item dan harga estimasi dari PBJ, serta tautan kembali ke rencana.
+52. Coba tarik rencana yang sama dua kali → ditolak; matikan akses database PBJ → halaman menampilkan
+    panduan koneksi, bukan error 500.
 
 ---
 

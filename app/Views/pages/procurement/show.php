@@ -50,6 +50,17 @@ $badge = static fn (string $s): string => match ($s) {
     </div>
 </div>
 
+<?php if (!empty($po['pbj_plan_id'])): ?>
+    <div class="notice notice--info mb-16">
+        <?= icon('external', 16) ?>
+        <div class="small">
+            PO ini ditarik dari rencana PBJ
+            <a class="strong" href="<?= e(url('pbj/rencana/' . (int) $po['pbj_plan_id'])) ?>">#<?= (int) $po['pbj_plan_id'] ?></a>.
+            Perubahan pada sistem PBJ tidak otomatis mengubah PO ini.
+        </div>
+    </div>
+<?php endif; ?>
+
 <div class="grid-main mb-16">
     <div class="card">
         <div class="card-head">

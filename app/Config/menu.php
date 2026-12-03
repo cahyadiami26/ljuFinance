@@ -93,6 +93,7 @@ return [
         'icon'  => 'package',
         'stage' => 8,
         'items' => [
+            ['label' => 'Rencana PBJ', 'route' => 'pbj', 'icon' => 'external', 'permission' => 'procurement.view'],
             ['label' => 'Purchase Order', 'route' => 'procurement', 'icon' => 'truck', 'permission' => 'procurement.view'],
             ['label' => 'Persediaan', 'route' => 'inventory', 'icon' => 'package', 'permission' => 'inventory.view'],
             ['label' => 'Kartu Stok', 'route' => 'inventory/movements', 'icon' => 'history', 'permission' => 'inventory.view'],

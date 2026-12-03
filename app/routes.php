@@ -28,6 +28,7 @@ use Lju\Controllers\JournalController;
 use Lju\Controllers\LedgerController;
 use Lju\Controllers\MasterController;
 use Lju\Controllers\PeriodController;
+use Lju\Controllers\PbjController;
 use Lju\Controllers\ProcurementController;
 use Lju\Controllers\ProjectController;
 use Lju\Controllers\ReportController;
@@ -92,6 +93,12 @@ $router->get('system/backup/{file}/download', [BackupController::class, 'downloa
 $router->post('system/backup/{file}/delete', [BackupController::class, 'delete'], 'settings.manage');
 
 /* ------------------------------------------- modul tahap berikutnya (placeholder) */
+/* ------------------------------------------------------ integrasi PBJ (baca-saja) */
+$router->get('pbj', [PbjController::class, 'index'], 'procurement.view');
+$router->get('pbj/rencana/{id}', [PbjController::class, 'showRencana'], 'procurement.view');
+$router->get('pbj/rencana/{id}/tarik', [ProcurementController::class, 'createFromPbj'], 'procurement.manage');
+$router->get('pbj/penerimaan/{id}', [PbjController::class, 'showPenerimaan'], 'procurement.view');
+
 /* -------------------------------------------------------- akuntansi inti */
 // rute statis didaftarkan sebelum pola berparameter
 $router->get('journal', [JournalController::class, 'index'], 'journal.view');

@@ -179,6 +179,10 @@ Tahap 9 tidak menambah tabel. Database yang dipasang sebelum Tahap 9 perlu menja
 `database/migrations/2026-11-18_tahap9_hardening.sql` agar setting `backup_retention_days` dan
 `budget_hard_stop` tersedia (idempotent).
 
+Tahap 10 menambah kolom `purchase_orders.pbj_plan_id` beserta unique key. Database yang dipasang
+sebelum Tahap 10 perlu menjalankan `database/migrations/2026-11-19_tahap10_pbj.sql`; integrasi juga
+memerlukan izin `SELECT` pengguna database ke `ljucoid_pbj`.
+
 **Approval engine** mendukung: approve, return-for-revision, reject-with-reason, delegasi,
 penggantian pejabat (delegation berlaku per modul & rentang tanggal), riwayat persetujuan,
 notifikasi (in-app + antrean email), serta matriks **nominal × unit organisasi × level**.
@@ -387,6 +391,21 @@ tetap dipantau terpisah pada halaman monitoring. Cadangan dibuat secara sinkron 
 database sangat besar sebaiknya memakai cron pada jam sepi. Pemulihan tidak dijalankan dari aplikasi
 demi keamanan; prosedurnya didokumentasikan untuk DBA.
 
+### Implementasi (Tahap 10 — selesai)
+
+| Komponen | Perilaku |
+|----------|----------|
+| `PbjService` | koneksi PDO baca-saja ke database PBJ memakai kredensial utama dengan override `pbj.*`; `tersedia()`/`tabelHilang()` mendeteksi tabel yang belum ada, `ringkasan()`, `rencana()`, `rencanaDetail()`, `rencanaItems()`, `kebutuhan()`, `penerimaan()`, `penerimaanDetail()`, `penerimaanItems()` memakai prepared statement dan limit aman |
+| Halaman PBJ | `pbj` menampilkan ringkasan dan tiga tab (Rencana, Kebutuhan, Penerimaan) dengan filter pencarian/status; `pbj/rencana/{id}` menampilkan item, anggaran, catatan, dan status; `pbj/penerimaan/{id}` menampilkan checklist pemeriksaan dan item diterima |
+| Penarikan ke PO | `pbj/rencana/{id}/tarik` memetakan item PBJ ke form PO lokal (nama, qty, satuan, harga estimasi, PPN 11%), menyimpan `pbj_plan_id`, dan menolak penarikan ganda; vendor serta COA tetap wajib dipilih pengguna |
+| Jejak balik | detail rencana menampilkan PO lokal yang tertaut; detail PO menampilkan tautan ke rencana PBJ; kolom `pbj_plan_id` diberi unique key agar tidak ada dua PO untuk satu rencana |
+| Keamanan | tidak ada operasi INSERT/UPDATE/DELETE ke database PBJ; seluruh route memakai `procurement.view`/`procurement.manage`; kegagalan koneksi ditampilkan sebagai panduan konfigurasi, bukan stack trace |
+
+Catatan: struktur PBJ yang diunggah tidak memiliki tabel vendor, PO, atau nilai kontrak final; `receptions.supplier`
+masih berupa teks bebas. Karena itu tarikan ke PO hanya menyalin item dan estimasi harga — vendor, akun COA,
+dimensi organisasi, dan PPN final tetap ditentukan di aplikasi keuangan. Sinkronisasi bersifat tarik manual
+(tombol), bukan polling otomatis; perubahan pada PBJ tidak mengubah PO yang sudah dibuat.
+
 Catatan: status dokumen modul **tidak diubah** oleh lapisan approval — Approval Center hanya
 mencerminkan dan menyinkronkan status yang sama (`submitted/approved/rejected/draft`). Perhitungan
 realisasi memakai jurnal posted, bukan cache `account_period_balances`, sehingga konsisten dengan
@@ -562,6 +581,14 @@ Sisa pekerjaan lanjutan (di luar lingkup tahap ini): eliminasi antar-unit dan in
 - **Sinkronisasi pengguna massal**: tombol **Sinkronkan dari SSO** menarik seluruh pengguna dari tabel
   `users` portal ke `app_users` tanpa menimpa role atau relasi organisasi yang sudah diisi lokal.
 
+### Tahap 10 — Integrasi PBJ (Pengadaan Barang & Jasa) ✅
+- **Koneksi baca-saja** ke database `ljucoid_pbj` dengan konfigurasi `pbj.*` dan izin `SELECT` terpisah.
+- **Monitoring pengadaan PBJ**: rencana pengadaan, permintaan kebutuhan, dan penerimaan barang beserta
+  item, anggaran, status, supplier, dan checklist pemeriksaan.
+- **Penarikan rencana menjadi PO**: form PO terisi otomatis dari item PBJ, dengan pemilihan vendor/COA
+  dan penautan satu-ke-satu (`purchase_orders.pbj_plan_id`).
+- **Ketahanan**: halaman tetap tampil dengan panduan konfigurasi bila database PBJ belum dapat diakses.
+
 ---
 
 ## 13. Instalasi (ringkas)
@@ -697,3 +724,14 @@ Detail lengkap ada di `readme.md`.
       dan menampilkan ringkasan hasil; role yang sudah ada tidak berubah.
 - [ ] Bila database portal tidak dapat diakses, pesan kesalahan menjelaskan konfigurasi `sso.db`/kredensial
       tanpa menampilkan stack trace.
+
+**Khusus integrasi PBJ (Tahap 10)**
+
+- [ ] Dengan `pbj.db` benar, halaman **Rencana PBJ** menampilkan rencana/kebutuhan/penerimaan dan nilainya
+      sesuai isi database PBJ.
+- [ ] Filter pencarian dan status pada setiap tab hanya mengembalikan baris yang sesuai.
+- [ ] **Tarik ke PO** menyalin item, qty, satuan, dan harga estimasi; vendor/COA wajib dipilih sebelum simpan.
+- [ ] Menarik rencana yang sama dua kali ditolak dengan pesan PO yang sudah ada.
+- [ ] Detail PO hasil tarikan menampilkan tautan ke rencana PBJ, dan detail rencana menampilkan PO tertaut.
+- [ ] Database PBJ tidak dapat diakses → halaman menampilkan panduan `pbj.db`/izin `SELECT`, bukan error 500.
+- [ ] Tidak ada perubahan data pada database PBJ setelah seluruh pengujian (verifikasi jumlah baris/updated_at).

@@ -258,6 +258,10 @@ final class ProcurementService
                 'total'            => number_format((float) $data['total'], 2, '.', ''),
             ];
 
+            if (!empty($data['pbj_plan_id'])) {
+                $payload['pbj_plan_id'] = (int) $data['pbj_plan_id'];
+            }
+
             if ($id === null) {
                 $payload['nomor'] = NumberingService::next('PO', (string) $data['tanggal']);
                 $payload['status'] = 'draft';

@@ -137,7 +137,29 @@ cadangan terbaru dan tanpa menghentikan aplikasi.
 
 ---
 
-## 9. Kewajiban keamanan
+## 9. Integrasi PBJ (Pengadaan Barang & Jasa)
+
+Pengadaan barang dan jasa dikelola di sistem PBJ pada database `ljucoid_pbj`. Aplikasi keuangan
+**hanya membaca** database tersebut; tidak ada data PBJ yang diubah.
+
+1. Buka **Pengadaan & Persediaan → Rencana PBJ**.
+2. Gunakan tab **Rencana**, **Kebutuhan**, atau **Penerimaan**; filter status dan pencarian tersedia.
+3. Klik nomor rencana untuk melihat item, anggaran, prioritas, dan catatan.
+4. Untuk membuat PO, buka rencana → **Tarik ke PO**. Item, qty, satuan, dan harga estimasi tersalin
+   ke form PO; pilih **vendor** dan **akun COA** setiap baris, lalu simpan sebagai draft.
+5. Satu rencana hanya dapat ditarik sekali. PO hasil tarikan menampilkan tautan ke rencana PBJ.
+
+Catatan:
+
+- Vendor dan nilai final tidak tersimpan pada rencana PBJ, sehingga tetap diisi di aplikasi keuangan.
+- Penerimaan PBJ bersifat informasi; penerimaan stok resmi di aplikasi dilakukan melalui **Terima Barang**
+  pada PO setelah PO disetujui.
+- Bila halaman menampilkan "Koneksi PBJ belum tersedia", minta admin memeriksa `pbj.db` dan izin
+  `SELECT` pengguna database ke `ljucoid_pbj`.
+
+---
+
+## 10. Kewajiban keamanan
 
 - Jangan berbagi akun atau sesi SSO; logout setelah memakai komputer bersama.
 - Verifikasi ulang nominal dan akun sebelum menyetujui/memposting.

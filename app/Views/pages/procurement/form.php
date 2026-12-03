@@ -14,7 +14,9 @@
  * @var array $divisi
  * @var array $costCenters
  * @var array $coaBeban
+ * @var array|null $pbjPlan
  */
+$pbjPlan = $pbjPlan ?? null;
 $hasError = static fn (string $key): bool => isset($errors[$key]);
 $errorText = static fn (string $key): string => isset($errors[$key]) ? '<div class="field-error">' . e((string) $errors[$key]) . '</div>' : '';
 $sel = static fn (string $key, mixed $value): string => (int) ($row[$key] ?? 0) === (int) $value ? 'selected' : '';
@@ -28,6 +30,18 @@ $sel = static fn (string $key, mixed $value): string => (int) ($row[$key] ?? 0) 
 
 <form method="post" action="<?= $id === null ? e(url('procurement')) : e(url('procurement/' . $id)) ?>" id="po-form">
     <?= csrf_field() ?>
+    <?php if ($pbjPlan !== null): ?>
+        <input type="hidden" name="pbj_plan_id" value="<?= (int) $pbjPlan['id'] ?>">
+        <input type="hidden" name="pbj_plan_no" value="<?= e((string) $pbjPlan['nomor']) ?>">
+        <div class="notice notice--info mb-16">
+            <?= icon('external', 16) ?>
+            <div class="small">
+                Form ini ditarik dari rencana PBJ
+                <a class="strong mono" href="<?= e(url('pbj/rencana/' . (int) $pbjPlan['id'])) ?>"><?= e((string) $pbjPlan['nomor']) ?></a>.
+                Item, qty, satuan, dan harga estimasi sudah disalin. Pilih vendor serta akun COA sebelum menyimpan.
+            </div>
+        </div>
+    <?php endif; ?>
 
     <div class="card mb-16">
         <div class="card-head">
