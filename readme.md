@@ -295,6 +295,32 @@ Repositori ini sedang dibangun **bertahap (8 tahap)**. Status rinci tiap tahap a
 6. **Produksi**: set `app.env = production`, `app.debug = false`, `sso.dev_login = false`,
    ganti `security.install_token`, dan pastikan folder `storage/` serta `uploads/` writable.
 
+### Membersihkan data demo/transaksi
+
+Setelah evaluasi dengan data contoh, seluruh transaksi dapat dibersihkan tanpa menghapus master data,
+pengguna, role, atau pengaturan:
+
+```bash
+# Lihat jumlah baris yang akan dihapus
+php bin/clear_demo_data.php --dry-run
+
+# Hapus transaksi (membuat cadangan otomatis + konfirmasi)
+php bin/clear_demo_data.php
+
+# Tanpa konfirmasi, untuk otomasi
+php bin/clear_demo_data.php --force
+```
+
+Skrip menghapus jurnal, kas/bank, uang muka, biaya, AP/AR, pendapatan, RKAP, aset, pajak,
+persediaan/pengadaan, approval, dan notifikasi. **Semua transaksi dihapus, bukan hanya yang
+ditandai demo.** Master data, pengguna, role, permission, pengaturan, dan `approval_flows`
+dipertahankan; saldo rekening, stok barang, status termin, status periode, dan nomor dokumen
+direset agar konsisten.
+
+Opsi lain: `--include-audit` (ikut hapus audit log), `--with-files` (hapus file lampiran jurnal),
+`--no-backup` (lewati cadangan otomatis — gunakan dengan hati-hati). Lihat
+`php bin/clear_demo_data.php --help`.
+
 ---
 
 ## 4. Konfigurasi
@@ -352,7 +378,7 @@ ljuFinance/
 │   ├── schema/                # 60 tabel, 8 file
 │   ├── seed/                  # 01_reference.sql, 02_demo.sql
 │   └── migrations/            # patch idempotent untuk database yang sudah terpasang
-├── bin/                       # skrip CLI (backup.php untuk cron)
+├── bin/                       # skrip CLI (backup.php, clear_demo_data.php)
 ├── docs/                      # panduan pengguna
 ├── preview/                   # HTML statis pratinjau desain
 ├── storage/                   # log & ekspor (tidak di-commit)
