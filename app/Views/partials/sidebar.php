@@ -32,9 +32,18 @@ $isActive = static function (string $route) use ($path): bool {
     <nav class="sidebar-nav">
         <?php foreach ($menu as $item): ?>
             <?php if (($item['type'] ?? 'link') === 'link'): ?>
-                <?php if (isset($item['permission']) && !can((string) $item['permission'])) { continue; } ?>
-                <a class="nav-item <?= $isActive((string) $item['route']) ? 'active' : '' ?>"
-                   href="<?= e(url((string) $item['route'])) ?>">
+                <?php
+                if (isset($item['permission']) && !can((string) $item['permission'])) {
+                    continue;
+                }
+                $route = (string) ($item['route'] ?? '');
+                $externalUrl = trim((string) ($item['url'] ?? ''));
+                // Item dengan `url` adalah tautan keluar (mis. kembali ke portal LJU).
+                $href = $externalUrl !== '' ? $externalUrl : url($route);
+                $linkActive = $externalUrl === '' && $route !== '' && $isActive($route);
+                ?>
+                <a class="nav-item <?= $linkActive ? 'active' : '' ?>"
+                   href="<?= e($href) ?>"<?= $externalUrl !== '' ? ' data-external="1"' : '' ?>>
                     <span class="nav-icon"><?= icon((string) $item['icon'], 18) ?></span>
                     <span class="nav-label"><?= e((string) $item['label']) ?></span>
                     <?php if (($item['badge'] ?? '') === 'approval' && $approvalBadge > 0): ?>

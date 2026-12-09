@@ -205,6 +205,7 @@ tersebut; `super_admin` memiliki seluruh permission.
 | Logout | **Keluar** | login | `logout`? tidak diaudit |
 | Melihat profil & permission | `profile` | login | — |
 | Sinkron ulang data SSO | **Sinkronkan Ulang dari SSO** | login | — |
+| Kembali ke portal utama LJU | **Back to LJU Dashboard** | login | — |
 
 ### 4.2 Dashboard
 

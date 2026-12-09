@@ -65,6 +65,7 @@ uji terima, atau penelusuran hak akses.
 | System Admin | Pengaturan | `system/settings` | Identitas, kebijakan keuangan, parameter sistem | `settings.manage` |
 | System Admin | Cadangan Database | `system/backup` | Buat, unduh, hapus, retensi cadangan | `settings.manage` |
 | — | Profil Saya | `profile` | Data SSO, role, permission, aktivitas terakhir | login |
+| — | Back to LJU Dashboard | https://lju.co.id/dashboard | Tautan keluar ke portal utama LJU; selalu tampil | login |
 
 ---
 

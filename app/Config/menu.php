@@ -144,4 +144,11 @@ return [
             ['label' => 'Cadangan Database', 'route' => 'system/backup', 'icon' => 'database', 'permission' => 'settings.manage'],
         ],
     ],
+    // Tautan keluar ke portal utama LJU; selalu tampil untuk semua pengguna.
+    [
+        'type'  => 'link',
+        'label' => 'Back to LJU Dashboard',
+        'url'   => 'https://lju.co.id/dashboard',
+        'icon'  => 'arrow-left',
+    ],
 ];
